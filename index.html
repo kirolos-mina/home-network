@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0f14">
+<title>شبكة البيت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f14;
+    --bg-2:#0e141b;
+    --card:#131a24;
+    --card-2:#0f1620;
+    --line:#1f2a37;
+    --line-2:#273444;
+    --text:#e9eef5;
+    --muted:#8c9aab;
+    --accent:#5eead4;
+    --accent-dim:rgba(94,234,212,.13);
+    --accent-line:rgba(94,234,212,.35);
+    --danger:#f87171;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 420px at 90% -8%, rgba(94,234,212,.10), transparent 60%),
+      radial-gradient(700px 380px at 0% 0%, rgba(94,234,212,.05), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    font-size:15px;
+    line-height:1.7;
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+  /* alert bar */
+  .alert{
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin:0 -16px 18px;
+    padding:11px 16px;
+    font-size:12.5px;
+    color:#c6f2ea;
+    background:#0e171d;
+    border-bottom:1px solid var(--accent-line);
+  }
+  .alert svg{flex:0 0 auto;margin-top:3px}
+
+  /* header */
+  header{padding:22px 0 18px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-dim)}
+  h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:13px;margin:8px 0 0}
+
+  /* section titles */
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}
+  .sec-head h2{font-size:16px;font-weight:700;margin:0}
+  .badge{
+    font-size:11.5px;color:var(--accent);background:var(--accent-dim);
+    border:1px solid var(--accent-line);border-radius:999px;padding:2px 10px;
+  }
+
+  /* device card */
+  .device{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:12px;
+    overflow:hidden;
+    transition:border-color .18s ease, background .18s ease;
+  }
+  .device.open{border-color:var(--line-2);background:var(--card-2)}
+  .device.off{opacity:.72}
+  .head{display:flex;align-items:center;gap:11px;padding:13px 14px;cursor:pointer;user-select:none}
+  .avatar{
+    width:38px;height:38px;flex:0 0 38px;border-radius:12px;
+    display:grid;place-items:center;
+    background:var(--accent-dim);color:var(--accent);
+    font-weight:700;font-size:15px;border:1px solid var(--accent-line);
+  }
+  .device.off .avatar{background:#1a2330;color:var(--muted);border-color:var(--line-2)}
+  .titles{flex:1 1 auto;min-width:0}
+  .head .name-input{
+    width:100%;background:transparent;border:0;border-radius:0;color:var(--text);
+    font-family:inherit;font-size:15.5px;font-weight:700;padding:0;margin:0;
+    height:auto;border-bottom:1px dashed transparent;outline:none;
+    -webkit-appearance:none;appearance:none;
+  }
+  .head .name-input:focus{border-bottom-color:var(--accent-line)}
+  .meta{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* switch */
+  .switch{position:relative;flex:0 0 auto;width:44px;height:26px;display:inline-block}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .track{
+    position:absolute;inset:0;border-radius:999px;background:#232e3d;
+    border:1px solid var(--line-2);transition:background .18s ease,border-color .18s ease;
+  }
+  .track::after{
+    content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;
+    background:#7d8b9c;transition:transform .18s ease,background .18s ease;
+  }
+  .switch input:checked + .track{background:var(--accent-dim);border-color:var(--accent-line)}
+  .switch input:checked + .track::after{transform:translateX(-18px);background:var(--accent)}
+
+  .chev{flex:0 0 auto;background:none;border:0;color:var(--muted);padding:2px;display:grid;place-items:center;transition:transform .2s ease}
+  .device.open .chev{transform:rotate(180deg);color:var(--accent)}
+
+  /* body */
+  .body{display:none;padding:2px 14px 16px;border-top:1px solid var(--line)}
+  .device.open .body{display:block}
+  .field{margin-top:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .field .hint{color:#65758a;font-size:11px}
+  input[type=text],input[type=time]{
+    width:100%;background:#0a1119;border:1px solid var(--line-2);border-radius:12px;
+    color:var(--text);font-family:inherit;font-size:14px;padding:9px 12px;outline:none;
+    transition:border-color .15s ease;
+  }
+  input[type=text]:focus,input[type=time]:focus{border-color:var(--accent-line)}
+  input[type=text]::placeholder{color:#4f5d6e}
+  .times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .times input{text-align:center}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{
+    font-family:inherit;font-size:12.5px;
+    color:#b6c2d0;background:#0a1119;border:1px solid var(--line-2);
+    border-radius:999px;padding:7px 13px;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip[aria-pressed="true"]{
+    color:#ffb4b4;background:rgba(248,113,113,.12);
+    border-color:rgba(248,113,113,.45);
+  }
+  .chip[aria-pressed="true"]::before{content:"✕ ";font-size:11px}
+
+  .delete{
+    margin-top:16px;background:none;border:0;color:#7c8a9b;font-family:inherit;
+    font-size:12.5px;padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  }
+  .delete:hover{color:var(--danger)}
+
+  /* buttons */
+  .btn{
+    width:100%;font-family:inherit;font-size:14.5px;font-weight:700;
+    border-radius:14px;padding:13px 16px;cursor:pointer;border:1px solid transparent;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn-ghost{background:#101823;border-color:var(--line-2);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent-line)}
+  .btn-accent{background:var(--accent);color:#06231f;border-color:var(--accent)}
+  .btn-accent:hover{background:#7df0dc}
+  .actions{display:grid;gap:10px;margin-top:16px}
+
+  /* execution section */
+  .steps{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .steps h3{font-size:14.5px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .steps .tag{font-size:10.5px;color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-line);border-radius:8px;padding:1px 7px;font-weight:600}
+  .steps p.lead{color:var(--muted);font-size:12px;margin:0 0 12px}
+  ol{margin:0;padding-inline-start:18px}
+  ol li{margin-bottom:9px;font-size:13.5px;color:#cdd7e2}
+  ol li b{color:var(--text);font-weight:700}
+  code{background:#0a1119;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;font-size:12.5px;color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:inline-block}
+
+  .note{
+    display:flex;gap:9px;font-size:12.5px;color:#9fb0c1;
+    background:var(--bg-2);border:1px dashed var(--line-2);border-radius:14px;padding:12px 14px;margin-top:14px;
+  }
+  .note svg{flex:0 0 auto;margin-top:2px}
+
+  footer{margin-top:28px;text-align:center;color:#556475;font-size:11.5px;line-height:1.9}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:var(--accent);color:#06231f;font-weight:700;font-size:13px;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="alert">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+    <span>الصفحة بتنظّم القواعد — التنفيذ في الراوتر أو NextDNS</span>
+  </div>
+
+  <header>
+    <div class="brand"><span class="dot"></span><h1>شبكة البيت</h1></div>
+    <p class="sub">حدّد كل جهاز مسموح ولا موقوف، إمتى يفتح، وإيه التطبيقات الممنوعة عليه.</p>
+  </header>
+
+  <div class="sec-head">
+    <h2>الأجهزة</h2>
+    <span class="badge" id="count">٠ جهاز</span>
+  </div>
+
+  <div id="devices"></div>
+
+  <div class="actions">
+    <button class="btn btn-ghost" id="add">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      ضيف جهاز
+    </button>
+    <button class="btn btn-accent" id="copy">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      انسخ ملخص القواعد
+    </button>
+  </div>
+
+  <div class="sec-head"><h2>إزاي تنفّذها فعليًا</h2></div>
+
+  <div class="steps">
+    <h3>راوتر WE — منع جهاز معيّن <span class="tag">MAC Filter</span></h3>
+    <p class="lead">ده اللي بيوقف جهاز بالكامل عن الواي فاي.</p>
+    <ol>
+      <li>افتح المتصفح واكتب <code>192.168.1.1</code> (أو العنوان اللي على ظهر الراوتر) وسجّل دخول بحساب الأدمن.</li>
+      <li>دوّر على <b>Access Control</b> أو <b>MAC Filter</b> (أحيانًا جوه Wireless أو Security).</li>
+      <li>هات الـ MAC من إعدادات الجهاز نفسه، وضيفه في القائمة، واختار <b>Block / Deny</b>.</li>
+      <li>احفظ، وبعدها الجهاز مش هيعرف يدخل الشبكة خالص.</li>
+    </ol>
+  </div>
+
+  <div class="steps">
+    <h3>راوتر WE — مواعيد السماح <span class="tag">Parental Control</span></h3>
+    <p class="lead">ده اللي بيمنع الجهاز في أوقات معيّنة بس.</p>
+    <ol>
+      <li>من نفس لوحة الراوتر افتح <b>Parental Control</b> أو <b>Time Restrictions</b>.</li>
+      <li>اختار الجهاز من القائمة، وحدّد الأوقات المسموحة (نفس المواعيد اللي فوق).</li>
+      <li>لو اللوحة مقفولة أو مش لاقي الخيار، WE بتعمل الضبط من عندهم على <b>111</b>.</li>
+    </ol>
+  </div>
+
+  <div class="steps">
+    <h3>NextDNS — منع تطبيقات ومواقع <span class="tag">DNS</span></h3>
+    <p class="lead">ده اللي بيمنع تيك توك ويوتيوب وألعاب على جهاز معيّن، من غير ما تلمس باقي البيت.</p>
+    <ol>
+      <li>اعمل حساب مجاني على <code>nextdns.io</code> واعمل <b>Configuration</b> جديد.</li>
+      <li>من تبويب <b>Parental Control</b> فعّل الفئات اللي عايزها (ألعاب، فيديو، سوشيال).</li>
+      <li>من تبويب <b>Denylist</b> تقدر تحجب تطبيق بالاسم لوحده.</li>
+      <li>ركّب الـ DNS على الجهاز: في أندرويد من <b>Private DNS</b>، وفي الآيفون بـ <b>Configuration Profile</b>، أو من الراوتر لو عايزه لكل البيت.</li>
+    </ol>
+  </div>
+
+  <div class="note">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <span>الصفحة دي للتنظيم بس: بتحفظ القواعد عندك وبتديك ملخص جاهز تنقله للراوتر أو NextDNS. هي مش بتتحكم في الشبكة بنفسها.</span>
+  </div>
+
+  <footer>
+    القواعد محفوظة على الجهاز ده بس.<br>
+    كيرلس مينا
+  </footer>
+</div>
+
+<div class="toast" id="toast">اتنسخ ✓</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var APPS = [
+    {key:"tiktok", label:"تيك توك"},
+    {key:"youtube", label:"يوتيوب"},
+    {key:"whatsapp", label:"واتساب"},
+    {key:"instagram", label:"انستجرام"},
+    {key:"games", label:"ألعاب"},
+    {key:"movies", label:"أفلام"}
+  ];
+  var KEY = "home-network-v1";
+
+  var state = { devices: [], open: null };
+
+  function uid(){ return "d" + Math.random().toString(36).slice(2,9); }
+
+  function defaults(){
+    return [
+      { id:uid(), name:"أنا",     mac:"", allowed:true,  from:"00:00", to:"23:59", blocked:[] },
+      { id:uid(), name:"أخويا",   mac:"", allowed:true,  from:"08:00", to:"22:00", blocked:["tiktok","games"] },
+      { id:uid(), name:"بابا",    mac:"", allowed:true,  from:"00:00", to:"23:59", blocked:[] }
+    ];
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var data = JSON.parse(raw);
+        if(data && Array.isArray(data.devices)){ state.devices = data.devices; return; }
+      }
+    }catch(e){}
+    state.devices = defaults();
+    save();
+  }
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify({devices:state.devices})); }catch(e){}
+  }
+
+  function t12(t){
+    if(!t) return "";
+    var p = t.split(":"), h = parseInt(p[0],10), m = p[1];
+    var suffix = h < 12 ? "ص" : "م";
+    var hh = h % 12; if(hh === 0) hh = 12;
+    return hh + ":" + m + " " + suffix;
+  }
+
+  function metaText(d){
+    if(!d.allowed) return "موقوف عن الواي فاي";
+    var parts = ["مسموح"];
+    if(d.from === "00:00" && d.to === "23:59") parts.push("طول اليوم");
+    else parts.push(t12(d.from) + " – " + t12(d.to));
+    if(d.blocked.length) parts.push(d.blocked.length + " ممنوع");
+    return parts.join(" · ");
+  }
+
+  function render(){
+    var host = document.getElementById("devices");
+    host.innerHTML = "";
+    state.devices.forEach(function(d){
+      host.appendChild(card(d));
+    });
+    var n = state.devices.length;
+    document.getElementById("count").textContent = (n === 0 ? "٠" : String(n)) + " جهاز";
+  }
+
+  function card(d){
+    var el = document.createElement("article");
+    el.className = "device" + (d.allowed ? "" : " off") + (state.open === d.id ? " open" : "");
+    el.dataset.id = d.id;
+
+    var head = document.createElement("div");
+    head.className = "head";
+
+    var av = document.createElement("div");
+    av.className = "avatar";
+    av.textContent = (d.name || "؟").trim().charAt(0);
+
+    var titles = document.createElement("div");
+    titles.className = "titles";
+
+    var name = document.createElement("input");
+    name.className = "name-input";
+    name.type = "text";
+    name.value = d.name;
+    name.setAttribute("aria-label", "اسم الجهاز");
+    name.addEventListener("input", function(){
+      d.name = name.value;
+      av.textContent = (d.name || "؟").trim().charAt(0) || "؟";
+      save();
+    });
+    name.addEventListener("click", function(e){ e.stopPropagation(); });
+
+    var meta = document.createElement("span");
+    meta.className = "meta";
+    meta.textContent = metaText(d);
+
+    titles.appendChild(name);
+    titles.appendChild(meta);
+
+    var sw = document.createElement("label");
+    sw.className = "switch";
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = d.allowed;
+    cb.setAttribute("aria-label", "مسموح");
+    cb.addEventListener("change", function(){
+      d.allowed = cb.checked;
+      save();
+      el.classList.toggle("off", !d.allowed);
+      meta.textContent = metaText(d);
+    });
+    var track = document.createElement("span");
+    track.className = "track";
+    sw.appendChild(cb); sw.appendChild(track);
+    sw.addEventListener("click", function(e){ e.stopPropagation(); });
+
+    var chev = document.createElement("button");
+    chev.className = "chev";
+    chev.setAttribute("aria-label", "تفاصيل");
+    chev.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+    head.appendChild(av); head.appendChild(titles); head.appendChild(sw); head.appendChild(chev);
+    head.addEventListener("click", function(){
+      state.open = (state.open === d.id) ? null : d.id;
+      render();
+    });
+
+    var body = document.createElement("div");
+    body.className = "body";
+
+    // MAC
+    var fMac = document.createElement("div");
+    fMac.className = "field";
+    var lMac = document.createElement("label");
+    lMac.textContent = "MAC address (اختياري)";
+    var mac = document.createElement("input");
+    mac.type = "text";
+    mac.placeholder = "00:1A:2B:3C:4D:5E";
+    mac.value = d.mac || "";
+    mac.dir = "ltr";
+    mac.addEventListener("input", function(){ d.mac = mac.value.trim(); save(); });
+    fMac.appendChild(lMac); fMac.appendChild(mac);
+
+    // times
+    var fTime = document.createElement("div");
+    fTime.className = "field";
+    var lTime = document.createElement("label");
+    lTime.textContent = "مواعيد السماح";
+    var times = document.createElement("div");
+    times.className = "times";
+    var from = document.createElement("input");
+    from.type = "time"; from.value = d.from;
+    from.setAttribute("aria-label","من");
+    from.addEventListener("change", function(){ d.from = from.value; save(); meta.textContent = metaText(d); });
+    var to = document.createElement("input");
+    to.type = "time"; to.value = d.to;
+    to.setAttribute("aria-label","إلى");
+    to.addEventListener("change", function(){ d.to = to.value; save(); meta.textContent = metaText(d); });
+    times.appendChild(from); times.appendChild(to);
+    fTime.appendChild(lTime); fTime.appendChild(times);
+
+    // chips
+    var fApps = document.createElement("div");
+    fApps.className = "field";
+    var lApps = document.createElement("label");
+    lApps.innerHTML = "تطبيقات ممنوعة <span class='hint'>(دوس على اللي عايز تمنعه)</span>";
+    var chips = document.createElement("div");
+    chips.className = "chips";
+    APPS.forEach(function(a){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = a.label;
+      b.setAttribute("aria-pressed", d.blocked.indexOf(a.key) > -1 ? "true" : "false");
+      b.addEventListener("click", function(){
+        var i = d.blocked.indexOf(a.key);
+        if(i > -1) d.blocked.splice(i,1); else d.blocked.push(a.key);
+        b.setAttribute("aria-pressed", i > -1 ? "false" : "true");
+        save();
+        meta.textContent = metaText(d);
+      });
+      chips.appendChild(b);
+    });
+    fApps.appendChild(lApps); fApps.appendChild(chips);
+
+    // delete
+    var del = document.createElement("button");
+    del.className = "delete";
+    del.type = "button";
+    del.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg> احذف الجهاز';
+    del.addEventListener("click", function(e){
+      e.stopPropagation();
+      state.devices = state.devices.filter(function(x){ return x.id !== d.id; });
+      if(state.open === d.id) state.open = null;
+      save(); render();
+    });
+
+    body.appendChild(fMac); body.appendChild(fTime); body.appendChild(fApps); body.appendChild(del);
+
+    el.appendChild(head); el.appendChild(body);
+    return el;
+  }
+
+  function summary(){
+    var lines = ["قواعد شبكة البيت", ""];
+    if(!state.devices.length) lines.push("مفيش أجهزة متسجلة.");
+    state.devices.forEach(function(d){
+      var line = "• " + (d.name || "بدون اسم");
+      if(d.mac) line += " (" + d.mac + ")";
+      line += d.allowed ? " — مسموح" : " — موقوف عن الواي فاي";
+      if(d.allowed) line += " من " + t12(d.from) + " لـ " + t12(d.to);
+      lines.push(line);
+      if(d.blocked.length){
+        var names = d.blocked.map(function(k){
+          for(var i=0;i<APPS.length;i++) if(APPS[i].key === k) return APPS[i].label;
+          return k;
+        });
+        lines.push("   ممنوع: " + names.join("، "));
+      }
+    });
+    lines.push("", "التنفيذ: MAC Filter / Parental Control في الراوتر، أو NextDNS للـ DNS.");
+    return lines.join("\n");
+  }
+
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("اتنسخ ✓"); }, fallback);
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast("اتنسخ ✓"); }
+      catch(e){ toast("مقدرتش أنسخ"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  document.getElementById("add").addEventListener("click", function(){
+    var d = { id:uid(), name:"جهاز جديد", mac:"", allowed:true, from:"08:00", to:"22:00", blocked:[] };
+    state.devices.push(d);
+    state.open = d.id;
+    save(); render();
+  });
+
+  document.getElementById("copy").addEventListener("click", function(){
+    copyText(summary());
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
